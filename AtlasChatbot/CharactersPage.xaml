@@ -1,0 +1,221 @@
+﻿<Page x:Class="AtlasChatbot.CharactersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:vm="clr-namespace:AtlasChatbot.ViewModels"
+      xmlns:models="clr-namespace:AtlasChatbot.Models"
+      xmlns:converters="clr-namespace:AtlasChatbot.Converters"
+      xmlns:helpers="clr-namespace:AtlasChatbot.Helpers"
+      xmlns:emoji="clr-namespace:Emoji.Wpf;assembly=Emoji.Wpf"
+      mc:Ignorable="d"
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="CharactersPage"
+      d:DataContext="{d:DesignInstance vm:CharactersViewModel}"
+      ScrollViewer.CanContentScroll="False">
+
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+        <converters:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+        <converters:MarkdownConverter x:Key="MarkdownConverter" />
+    </Page.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="Characters" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" />
+            <ui:Button Grid.Column="1" Content="Add Character" Icon="{ui:SymbolIcon Add24}" Command="{Binding AddCharacterCommand}" />
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Character List -->
+            <Border Grid.Column="0" BorderBrush="#333333" BorderThickness="0,0,1,0" Padding="0,0,10,0">
+                <ListView ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}" SelectionMode="Single" 
+                          Background="Transparent" BorderThickness="0" >
+                    <ListView.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:Character}">
+                            <StackPanel Margin="5">
+                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="16" />
+                                <TextBlock Text="{Binding Description}" FontSize="12" Foreground="Gray" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Border>
+
+            <!-- Character Details / Editor -->
+            <Grid Grid.Column="1" Margin="20,0,0,0">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedCharacter}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Edit Character" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="Persona:" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ComboBox ItemsSource="{Binding UserPersonas}" 
+                                  SelectedItem="{Binding SelectedUserPersona}"
+                                  DisplayMemberPath="Name"
+                                  Width="150" Margin="0,0,10,0" />
+                        <ui:Button Content="Start Chat" Icon="{ui:SymbolIcon Chat24}" 
+                                   Appearance="Primary"
+                                   Command="{Binding StartChatCommand}" 
+                                   CommandParameter="{Binding SelectedCharacter}" />
+                    </StackPanel>
+                </Grid>
+
+                <TabControl Grid.Row="1" Margin="0,0,0,15" Background="Transparent">
+                    <TabControl.Resources>
+                        <Style TargetType="TabItem">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="{x:Type TabItem}">
+                                        <!-- Customize Border with CornerRadius -->
+                                        <Border Name="Border" CornerRadius="5, 5, 0, 0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TabItem}}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=TabItem}}" Value="False">
+                                                            <Setter Property="Background" Value="Transparent" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+
+                                            <ContentPresenter ContentSource="Header" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            
+                            <Setter Property="HeaderTemplate">
+                                <Setter.Value>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" FontSize="14" Margin="10,5" />
+                                    </DataTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </TabControl.Resources>
+                    <!-- Name Tab -->
+                    <TabItem Header="이름">
+                        <StackPanel Margin="10">
+                            <TextBlock Text="Name" Margin="0,0,0,5" />
+                            <ui:TextBox Text="{Binding SelectedCharacter.Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" />
+
+                            <TextBlock Text="Description" Margin="0,0,0,5" />
+                            <ui:TextBox Text="{Binding SelectedCharacter.Description, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" />
+                        </StackPanel>
+                    </TabItem>
+
+                    <!-- Role Settings Tab -->
+                    <TabItem Header="역할 설정">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="System Prompt" Margin="0,0,0,5" />
+                            <ui:TextBox Grid.Row="1"
+                                        Text="{Binding SelectedCharacter.SystemPrompt, UpdateSourceTrigger=PropertyChanged}"
+                                        AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" ClearButtonEnabled="False" />
+                        </Grid>
+                    </TabItem>
+
+                    <!-- Start Settings Tab -->
+                    <TabItem Header="시작 설정">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="First Message" Margin="0,0,0,5" />
+                            <ui:TextBox Grid.Row="1"
+                                        Text="{Binding SelectedCharacter.FirstMessage, UpdateSourceTrigger=PropertyChanged}"
+                                        AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" ClearButtonEnabled="False" />
+                        </Grid>
+                    </TabItem>
+
+                    <!-- Preview Tab -->
+                    <TabItem Header="미리보기">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="First Message Preview" Margin="0,0,0,5" FontWeight="Bold" />
+                            <Border Grid.Row="1" Background="#E0E0E0" CornerRadius="5" Padding="10">
+                                <emoji:RichTextBox IsReadOnly="True"
+                                                   Background="Transparent"
+                                                   BorderThickness="0"
+                                                   IsDocumentEnabled="True"
+                                                   Foreground="#000000"
+                                                   helpers:RichTextBoxHelper.Document="{Binding SelectedCharacter.FirstMessage, Converter={StaticResource MarkdownConverter}}" />
+                            </Border>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <ui:Button Content="Delete" Appearance="Danger" Margin="0,0,10,0"
+                               Command="{Binding DeleteCharacterCommand}"
+                               CommandParameter="{Binding SelectedCharacter}" />
+                    <ui:Button Content="Save" Appearance="Secondary" Command="{Binding SaveCharacterCommand}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Empty State -->
+            <TextBlock Grid.Column="1" Text="Select a character to edit"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="Gray" FontSize="16">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedCharacter}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+    </Grid>
+</Page>

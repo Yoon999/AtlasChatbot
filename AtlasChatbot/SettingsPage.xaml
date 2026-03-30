@@ -1,0 +1,49 @@
+﻿<Page x:Class="AtlasChatbot.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:vm="clr-namespace:AtlasChatbot.ViewModels"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="SettingsPage"
+      d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0" Text="Settings" FontSize="24" FontWeight="Bold" Margin="10" />
+
+        <!-- Settings Content -->
+        <StackPanel Grid.Row="1" Margin="10">
+            <ui:CardExpander Header="Appearance" IsExpanded="True">
+                <StackPanel>
+                    <ui:ToggleSwitch Content="Dark Mode" IsChecked="True" />
+                </StackPanel>
+            </ui:CardExpander>
+            
+            <ui:CardExpander Header="API Keys" IsExpanded="False" Margin="0,10,0,0">
+                <StackPanel>
+                    <ui:TextBox PlaceholderText="OpenAI API Key" Margin="0,0,0,10" 
+                                Text="{Binding OpenAIApiKey, UpdateSourceTrigger=PropertyChanged}" />
+                    <ui:TextBox PlaceholderText="Anthropic API Key" Margin="0,0,0,10" />
+                    <ui:TextBox PlaceholderText="Google Gemini API Key" 
+                                Text="{Binding GeminiApiKey, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </ui:CardExpander>
+
+            <ui:CardExpander Header="Gemini Model" IsExpanded="True" Margin="0,10,0,0">
+                <StackPanel>
+                    <ComboBox ItemsSource="{Binding GeminiModels}"
+                              SelectedItem="{Binding SelectedGeminiModel, Mode=TwoWay}"
+                              Margin="0,0,0,10" />
+                </StackPanel>
+            </ui:CardExpander>
+        </StackPanel>
+    </Grid>
+</Page>
